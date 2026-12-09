@@ -46,7 +46,7 @@ AI コーディングエージェント（Claude Code など）向けの、こ�
 - **業務 API にはすべて `requireActive` を付ける。** 権限は画面で隠すだけでなく、API のクエリ条件でも必ず絞る（`src/server/permissions.ts`）
 - 入力は `src/shared/schemas.ts` の Zod スキーマで検証する。D1（SQLite）は `enum` を強制しないので、値の検証は API 側で行う
 - 機微な値は `src/server/crypto.ts` で暗号化してから保存する。値や鍵をログに出さない
-- ID は推測されにくい文字列（UUID など）にし、連番を URL に出さない。日時は UTC の Unix ミリ秒で保存する
+- ID は推測されにくい文字列（UUID など）にし、連番を URL に出さない。日時（時点）は UTC の Unix ミリ秒で保存する。暦の日付・月は `YYYY-MM-DD`・`YYYY-MM` の文字列で持つ（ADR 0002）
 - `db.batch([...])` に、JOIN して同じ名前の列を含む SELECT を入れない（`src/server/db.ts`）
 - 認証まわりを変えるときは、`src/server/auth.ts` の `additionalFields`、`drizzle/schema.ts` の `user`、`src/client/lib/api.ts` の `inferAdditionalFields` をそろえる
 - シークレットは `.dev.vars`（コミットしない）に置き、キー名だけ `dev.vars.example` に書く。`.dev.vars` は読まない
