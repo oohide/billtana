@@ -15,4 +15,4 @@
 4. 実装中に設計書と違う判断をしたら、設計書を更新するか、[decisions/](decisions/) に ADR を残す
 5. 実装の PR には、対応する設計書へのリンクを書く
 
-設計書の例として [design/0001-notes.md](design/0001-notes.md)（サンプル機能のメモ）を置いています。
+全体像は [design/0001-overview.md](design/0001-overview.md)。テンプレートの見本として [design/sample-notes.md](design/sample-notes.md)（メモ）が残っています。

@@ -1,4 +1,4 @@
-# 0001: メモ（サンプル機能）
+# サンプル: メモ（テンプレートの見本。実機能ができたら消す）
 
 - 状態: 実装済み
 - 関連: [src/server/routes/notes.ts](../../src/server/routes/notes.ts)
