@@ -36,7 +36,7 @@ jobs:
 
       # ビルドの前に実行する（ビルド後は .wrangler/deploy の転送設定が効いてしまうため）
       - name: D1 マイグレーション（stg）
-        run: pnpm exec wrangler d1 migrations apply app-db-stg --remote --env stg
+        run: pnpm exec wrangler d1 migrations apply billtana-db-stg --remote --env stg
 
       # Cloudflare の Vite プラグインでは、環境はビルド時（CLOUDFLARE_ENV）に決まる
       - name: ビルド（stg）
@@ -46,7 +46,7 @@ jobs:
         run: |
           name=$(jq -r .name dist/*/wrangler.json)
           echo "deploy target: $name"
-          test "$name" = "app-stg"
+          test "$name" = "billtana-stg"
 
       - name: デプロイ（stg）
         run: pnpm exec wrangler deploy

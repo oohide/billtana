@@ -1,6 +1,6 @@
 // フロントとバックで共有する定数。DB の列の値は Zod でも検証する（D1 は enum を強制しないため）
 
-export const APP_NAME = "App";
+export const APP_NAME = "billtana";
 
 /** 承認制: 新しいユーザーは pending。管理者が active（承認）か rejected（見送り）にする */
 export const USER_STATUS_VALUES = ["pending", "active", "rejected"] as const;

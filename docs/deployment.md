@@ -1,10 +1,10 @@
 # 環境とデプロイ
 
-| 環境  | Worker      | D1                                          | デプロイ                                                    |
-| ----- | ----------- | ------------------------------------------- | ----------------------------------------------------------- |
-| local | `app-local` | ローカルのエミュレータ（`.wrangler/state`） | `pnpm dev`                                                  |
-| stg   | `app-stg`   | `app-db-stg`                                | `main` への push で GitHub Actions（`deploy-stg.yml`）      |
-| prd   | `app-prd`   | `app-db-prd`                                | タグ `v*.*.*` の push で GitHub Actions（`deploy-prd.yml`） |
+| 環境  | Worker           | D1                                          | デプロイ                                                    |
+| ----- | ---------------- | ------------------------------------------- | ----------------------------------------------------------- |
+| local | `billtana-local` | ローカルのエミュレータ（`.wrangler/state`） | `pnpm dev`                                                  |
+| stg   | `billtana-stg`   | `billtana-db-stg`                           | `main` への push で GitHub Actions（`deploy-stg.yml`）      |
+| prd   | `billtana-prd`   | `billtana-db-prd`                           | タグ `v*.*.*` の push で GitHub Actions（`deploy-prd.yml`） |
 
 - ブランチ: `feature/*` → PR → `main`（= stg）。本番はタグ `v*.*.*` を打ってリリースする
 - 環境はビルド時の `CLOUDFLARE_ENV` で決まる（Vite プラグインの仕様）。`wrangler deploy --env` では切り替わらない。ビルドは `pnpm build:stg` / `pnpm build:prd` を使い、そのあと `wrangler deploy`（`--env` なし）
@@ -14,14 +14,14 @@
 
 ### 1. 名前を決める
 
-`wrangler.jsonc`・`package.json`・`.github/workflows/*.yml` の `app-*` を、プロジェクトの名前に置き換える。
+`wrangler.jsonc`・`package.json`・`.github/workflows/*.yml` の `billtana-*` がこのプロジェクトの名前（置き換え済み）。
 
 ### 2. Cloudflare に D1 を作る
 
 ```bash
 pnpm exec wrangler login
-pnpm exec wrangler d1 create app-db-stg
-pnpm exec wrangler d1 create app-db-prd
+pnpm exec wrangler d1 create billtana-db-stg
+pnpm exec wrangler d1 create billtana-db-prd
 ```
 
 出力された `database_id` を、`wrangler.jsonc` の `env.stg` / `env.prd` に書く。トップレベルに追記された場合は消す（トップレベルはローカル用）。
