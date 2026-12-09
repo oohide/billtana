@@ -1,0 +1,18 @@
+# ローカル開発用のシークレットのサンプル（キー名だけ）。
+# このファイルを .dev.vars にコピーして値を入れる。.dev.vars はコミットしない。
+#   cp dev.vars.example .dev.vars
+# stg / prd のシークレットは wrangler secret put <KEY> --env stg|prd で登録する（docs/deployment.md）。
+
+# Better Auth（ランダムな長い文字列: openssl rand -base64 32）
+BETTER_AUTH_SECRET=
+# ローカルでは http://localhost:5173
+BETTER_AUTH_URL=http://localhost:5173
+
+# Google ログイン（Google Cloud Console の OAuth クライアント）
+#   承認済みのリダイレクト URI: http://localhost:5173/api/auth/callback/google
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+
+# 機微な値をアプリ層で暗号化する鍵（32バイトの base64: openssl rand -base64 32）
+# local / stg / prd で別の鍵にする。手順は docs/runbooks/encryption-key.md
+DATA_ENCRYPTION_KEY=

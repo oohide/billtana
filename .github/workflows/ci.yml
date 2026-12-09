@@ -1,0 +1,38 @@
+# CI: PR ごとに Lint・型チェック・テスト・ビルド確認。
+# deploy-stg / deploy-prd からも workflow_call で呼ばれる
+name: CI
+
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      # mise.toml の Node / pnpm をそのまま使う
+      - uses: jdx/mise-action@v5
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Lint (Biome)
+        run: pnpm check
+
+      - name: 型チェック
+        run: pnpm typecheck
+
+      - name: 単体テスト
+        run: pnpm test
+
+      - name: ビルド確認（stg 設定）
+        run: pnpm build:stg

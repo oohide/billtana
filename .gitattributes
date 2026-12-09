@@ -1,0 +1,4 @@
+* text=auto eol=lf
+
+# drizzle-kit が生成するスキーマ全体の snapshot（PR の差分では折りたたむ）
+drizzle/migrations/meta/*.json linguist-generated=true

@@ -1,0 +1,59 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // 1環境 = 1 Worker。トップレベルはローカル開発用（pnpm dev）。stg / prd は env.stg / env.prd。
+  // バインディング（D1・R2・Cron など）は env に継承されないので、各 env で必ず書き直す。
+  // 名前は `app-*` になっているので、使い始めるときにプロジェクト名へ置き換える（README の「使い始める」）。
+  "name": "app-local",
+  "main": "src/server/index.ts",
+  "compatibility_date": "2026-11-23",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    // SPA: 未知のパスは index.html を返す。/api/* は Worker が先に処理する
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "observability": {
+    "enabled": true
+  },
+  // ローカル: .wrangler/state のエミュレータ（リモートには接続しない）
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "app-db",
+      "database_id": "local",
+      "migrations_dir": "drizzle/migrations"
+    }
+  ],
+  // 注意: wrangler d1 create はトップレベルにバインディングを自動で追記することがある。
+  // トップレベルはローカル用なので、追記されたら消して env.stg / env.prd に書く。
+  "env": {
+    // 検証環境。main への push で GitHub Actions がデプロイする
+    "stg": {
+      "name": "app-stg",
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "app-db-stg",
+          // wrangler d1 create app-db-stg の出力で置き換える
+          "database_id": "00000000-0000-0000-0000-000000000000",
+          "migrations_dir": "drizzle/migrations"
+        }
+      ]
+    },
+    // 本番環境。タグ v*.*.* の push で GitHub Actions がデプロイする
+    "prd": {
+      "name": "app-prd",
+      // 本番 Worker ではプレビュー URL を無効にする（プレビューが本番の D1 を共有してしまうため）
+      "preview_urls": false,
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "app-db-prd",
+          // wrangler d1 create app-db-prd の出力で置き換える
+          "database_id": "00000000-0000-0000-0000-000000000000",
+          "migrations_dir": "drizzle/migrations"
+        }
+      ]
+    }
+  }
+}

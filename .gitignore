@@ -1,0 +1,41 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+build/
+.output/
+*.tsbuildinfo
+
+# Cloudflare / Wrangler (local D1 state, caches)
+.wrangler/
+.dev.vars
+.dev.vars.*
+
+# environment / secrets (samples are committed)
+.env
+.env.*
+!.env.example
+
+# keys
+*.pem
+*.key
+
+# logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# editors / OS
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Claude Code (personal settings)
+.claude/settings.local.json
+
+# test / coverage
+coverage/

@@ -1,0 +1,56 @@
+# prd への CD: タグ v*.*.* の push、またはタグを選んだ手動実行で本番へ。
+# 順序: CI → D1 の復元ポイントの記録 → D1 マイグレーション → ビルド → デプロイ
+name: Deploy prd
+
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-prd
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    # 本番はタグからだけ（手動実行でブランチを選んだ場合は何もしない）
+    if: startsWith(github.ref, 'refs/tags/v') && vars.DEPLOY_ENABLED == 'true'
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # GitHub の Environments で承認者を設定すると、ここで承認待ちになる
+    environment: production
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
+      - run: pnpm install --frozen-lockfile
+
+      # 事前バックアップの代わりに D1 Time Travel の復元ポイント（bookmark）をログに残す。
+      # 失敗したら wrangler d1 time-travel restore app-db-prd --env prd --bookmark=<値> で戻せる。
+      # （d1 export は個人情報を含みうるので、CI の成果物には保存しない）
+      - name: D1 復元ポイントの記録（prd）
+        run: pnpm exec wrangler d1 time-travel info app-db-prd --env prd
+
+      - name: D1 マイグレーション（prd）
+        run: pnpm exec wrangler d1 migrations apply app-db-prd --remote --env prd
+
+      - name: ビルド（prd）
+        run: pnpm build:prd
+
+      - name: デプロイ先の確認
+        run: |
+          name=$(jq -r .name dist/*/wrangler.json)
+          echo "deploy target: $name"
+          test "$name" = "app-prd"
+
+      - name: デプロイ（prd）
+        run: pnpm exec wrangler deploy

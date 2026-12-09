@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+/* 色はトークンで管理する。補足の文字（muted）も背景とのコントラスト比 4.5 以上を保つ */
+@theme {
+  --color-paper: #f7f8fa;
+  --color-ink: #1f2933;
+  --color-muted: #5b6673;
+  --color-line: #dde2e8;
+  --color-accent: #2f6f8f;
+  --color-accent-soft: #e2edf3;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+}

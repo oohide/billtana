@@ -1,0 +1,8 @@
+{
+  "recommendations": [
+    "biomejs.biome",
+    "bradlc.vscode-tailwindcss",
+    "qwtel.sqlite-viewer",
+    "hverlin.mise-vscode"
+  ]
+}
