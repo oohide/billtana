@@ -11,11 +11,11 @@
 
 ```bash
 # ローカル
-pnpm exec wrangler d1 execute app-db --local \
+pnpm exec wrangler d1 execute billtana-db --local \
   --command "UPDATE user SET status = 'active', role = 'admin' WHERE email = '<メールアドレス>'"
 
-# stg（prd は --env prd と app-db-prd）
-pnpm exec wrangler d1 execute app-db-stg --remote --env stg \
+# stg（prd は --env prd と billtana-db-prd）
+pnpm exec wrangler d1 execute billtana-db-stg --remote --env stg \
   --command "UPDATE user SET status = 'active', role = 'admin' WHERE email = '<メールアドレス>'"
 ```
 

@@ -2,8 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   // 1環境 = 1 Worker。トップレベルはローカル開発用（pnpm dev）。stg / prd は env.stg / env.prd。
   // バインディング（D1・R2・Cron など）は env に継承されないので、各 env で必ず書き直す。
-  // 名前は `app-*` になっているので、使い始めるときにプロジェクト名へ置き換える（README の「使い始める」）。
-  "name": "app-local",
+  "name": "billtana-local",
   "main": "src/server/index.ts",
   "compatibility_date": "2026-11-23",
   "compatibility_flags": ["nodejs_compat"],
@@ -19,7 +18,7 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "app-db",
+      "database_name": "billtana-db",
       "database_id": "local",
       "migrations_dir": "drizzle/migrations"
     }
@@ -29,12 +28,12 @@
   "env": {
     // 検証環境。main への push で GitHub Actions がデプロイする
     "stg": {
-      "name": "app-stg",
+      "name": "billtana-stg",
       "d1_databases": [
         {
           "binding": "DB",
-          "database_name": "app-db-stg",
-          // wrangler d1 create app-db-stg の出力で置き換える
+          "database_name": "billtana-db-stg",
+          // wrangler d1 create billtana-db-stg の出力で置き換える
           "database_id": "00000000-0000-0000-0000-000000000000",
           "migrations_dir": "drizzle/migrations"
         }
@@ -42,14 +41,14 @@
     },
     // 本番環境。タグ v*.*.* の push で GitHub Actions がデプロイする
     "prd": {
-      "name": "app-prd",
+      "name": "billtana-prd",
       // 本番 Worker ではプレビュー URL を無効にする（プレビューが本番の D1 を共有してしまうため）
       "preview_urls": false,
       "d1_databases": [
         {
           "binding": "DB",
-          "database_name": "app-db-prd",
-          // wrangler d1 create app-db-prd の出力で置き換える
+          "database_name": "billtana-db-prd",
+          // wrangler d1 create billtana-db-prd の出力で置き換える
           "database_id": "00000000-0000-0000-0000-000000000000",
           "migrations_dir": "drizzle/migrations"
         }
