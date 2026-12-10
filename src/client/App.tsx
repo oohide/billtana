@@ -1,8 +1,10 @@
-import { type FormEvent, useCallback, useEffect, useState } from "react";
-import { APP_NAME, NOTE_TITLE_MAX } from "../shared/constants";
-import { api, authClient } from "./lib/api";
-
-type Note = { id: string; title: string; updatedAt: number };
+import { APP_NAME } from "../shared/constants";
+import { authClient } from "./lib/api";
+import { useRoute } from "./lib/router";
+import { ClientsPage } from "./pages/ClientsPage";
+import { ContractDetailPage } from "./pages/ContractDetailPage";
+import { ContractNewPage } from "./pages/ContractNewPage";
+import { ContractsPage } from "./pages/ContractsPage";
 
 export function App() {
   const { data: session, isPending } = authClient.useSession();
@@ -10,7 +12,7 @@ export function App() {
   if (isPending) return <Centered>読み込み中…</Centered>;
   if (!session) return <SignIn />;
   if (session.user.status !== "active") return <Waiting status={session.user.status} />;
-  return <Notes userName={session.user.name} />;
+  return <Shell userName={session.user.name} />;
 }
 
 function SignIn() {
@@ -41,92 +43,39 @@ function Waiting({ status }: { status: string }) {
   );
 }
 
-function Notes({ userName }: { userName: string }) {
-  const [notes, setNotes] = useState<Note[]>([]);
-  const [title, setTitle] = useState("");
-  const [body, setBody] = useState("");
-  const [error, setError] = useState<string | null>(null);
+function Shell({ userName }: { userName: string }) {
+  const path = useRoute();
+  const detail = path.match(/^\/contracts\/([^/]+)$/);
 
-  const load = useCallback(async () => {
-    const res = await api.notes.$get();
-    if (res.ok) setNotes((await res.json()).notes);
-  }, []);
+  let page: React.ReactNode;
+  if (path === "/contracts/new") page = <ContractNewPage />;
+  else if (detail?.[1]) page = <ContractDetailPage key={detail[1]} id={detail[1]} />;
+  else if (path === "/clients") page = <ClientsPage />;
+  else page = <ContractsPage />;
 
-  useEffect(() => {
-    void load();
-  }, [load]);
-
-  async function onSubmit(e: FormEvent) {
-    e.preventDefault();
-    setError(null);
-    const res = await api.notes.$post({ json: { title, body } });
-    if (!res.ok) {
-      setError("保存できませんでした。入力内容を確かめてください。");
-      return;
-    }
-    setTitle("");
-    setBody("");
-    await load();
-  }
-
-  async function onDelete(id: string) {
-    await api.notes[":id"].$delete({ param: { id } });
-    await load();
-  }
+  const tab = (href: string, label: string, active: boolean) => (
+    <a
+      href={href}
+      className={`rounded-md px-3 py-1.5 text-sm ${active ? "bg-accent-soft font-medium text-accent" : "text-muted"}`}
+    >
+      {label}
+    </a>
+  );
 
   return (
-    <main className="mx-auto max-w-2xl p-6">
-      <header className="flex items-center justify-between">
+    <main className="mx-auto max-w-3xl p-4 sm:p-6">
+      <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-xl font-bold">{APP_NAME}</h1>
+        <nav className="flex gap-1">
+          {tab("#/", "案件", path === "/" || path.startsWith("/contracts"))}
+          {tab("#/clients", "取引先", path === "/clients")}
+        </nav>
         <div className="flex items-center gap-3 text-sm text-muted">
           <span>{userName}</span>
           <SignOutButton />
         </div>
       </header>
-
-      <form
-        onSubmit={onSubmit}
-        className="mt-6 space-y-3 rounded-xl border border-line bg-white p-4"
-      >
-        <input
-          className="w-full rounded-md border border-line px-3 py-2"
-          placeholder="タイトル"
-          maxLength={NOTE_TITLE_MAX}
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          required
-        />
-        <textarea
-          className="w-full rounded-md border border-line px-3 py-2"
-          placeholder="本文（暗号化して保存されます）"
-          rows={3}
-          value={body}
-          onChange={(e) => setBody(e.target.value)}
-        />
-        {error && <p className="text-sm text-red-700">{error}</p>}
-        <button type="submit" className="rounded-md bg-accent px-4 py-2 text-white">
-          追加
-        </button>
-      </form>
-
-      <ul className="mt-6 divide-y divide-line rounded-xl border border-line bg-white">
-        {notes.length === 0 && <li className="p-4 text-muted">メモはまだありません。</li>}
-        {notes.map((n) => (
-          <li key={n.id} className="flex items-center justify-between p-4">
-            <div>
-              <p className="font-medium">{n.title}</p>
-              <p className="text-sm text-muted">{new Date(n.updatedAt).toLocaleString()}</p>
-            </div>
-            <button
-              type="button"
-              className="text-sm text-muted underline"
-              onClick={() => onDelete(n.id)}
-            >
-              削除
-            </button>
-          </li>
-        ))}
-      </ul>
+      <div className="mt-6">{page}</div>
     </main>
   );
 }
