@@ -2,6 +2,8 @@ import { Hono } from "hono";
 import { createAuth } from "./auth";
 import type { AppEnv } from "./env";
 import { adminRoutes } from "./routes/admin";
+import { clientRoutes } from "./routes/clients";
+import { contractRoutes } from "./routes/contracts";
 import { meRoutes } from "./routes/me";
 import { noteRoutes } from "./routes/notes";
 
@@ -15,6 +17,8 @@ const routes = app
   .get("/health", (c) => c.json({ ok: true as const }))
   .route("/me", meRoutes)
   .route("/notes", noteRoutes)
+  .route("/clients", clientRoutes)
+  .route("/contracts", contractRoutes)
   .route("/admin", adminRoutes);
 
 export type AppType = typeof routes;
